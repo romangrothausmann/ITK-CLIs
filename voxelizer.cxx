@@ -1,5 +1,6 @@
-//program to voxelize a vtk-polydata-mesh into a itk-voxel-image
-//supposingly quicker than pure vtk: http://www.cmake.org/Wiki/VTK/Examples/PolyDataToImageData
+////////program to voxelize a vtk-polydata-mesh into a itk-voxel-image
+////////supposingly quicker than pure vtk: http://www.cmake.org/Wiki/VTK/Examples/PolyDataToImageData
+//allocating image before voxelization
 
 //#include <itkImage.h>
 //#include <itkQuadEdgeMesh.h>
@@ -39,8 +40,22 @@ int main( int argc, char *argv[] ){
 
     typedef itk::VTKPolyDataReader<MeshType> VTKmeshreaderType;
 
+
     VTKmeshreaderType::Pointer meshReader = VTKmeshreaderType::New();
     meshReader->SetFileName(argv[1]);
+    
+    std::cout << "Reading: " << argv[1] << std::endl;
+    try
+        {
+        meshReader->Update();
+        }
+    catch( itk::ExceptionObject & excp )
+        {
+        std::cerr << "Exception: " << excp << std::endl;
+        return EXIT_FAILURE;
+        }
+
+    std::cout << "Read: " << argv[1] << std::endl;
 
 
    // Set Size, Spacing and origin
@@ -59,6 +74,15 @@ int main( int argc, char *argv[] ){
     origin[1]= atoi(argv[7]);
     origin[2]= atoi(argv[8]);
  
+    //allocate the output image 
+    ImageType::Pointer output = ImageType::New();
+
+    output->SetRegions(size);
+    output->SetSpacing(spacing);
+    output->SetOrigin(origin);
+    //output->SetRegions(reader1->GetOutput()->GetRequestedRegion());
+    output->Allocate();
+
 
     //Set Inside/Outside voxel value
     const PixelType empty  = 0;
@@ -70,10 +94,8 @@ int main( int argc, char *argv[] ){
     MeshFilterType::Pointer meshFilter = MeshFilterType::New();
 
     meshFilter->SetInput(meshReader->GetOutput());
+    meshFilter->SetInfoImage(output); //
     meshFilter->SetTolerance (1.0);
-    meshFilter->SetSize (size);
-    meshFilter->SetSpacing (spacing);
-    meshFilter->SetOrigin(origin);
     meshFilter->SetInsideValue(fill);
     meshFilter->SetOutsideValue(empty);
     FilterWatcher watcher(meshFilter, "filter");
