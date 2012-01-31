@@ -4,7 +4,7 @@
 
 //#include <itkImage.h>
 //#include <itkQuadEdgeMesh.h>
-#include <itkVTKPolyDataReader.h>
+#include <itkVTKPolyDataReader.h> //can only read ASCII legacy VTK-files containing only triangles!!!
 #include <itkTriangleMeshToBinaryImageFilter.h>
 #include <itkImageFileWriter.h>
 #include "itkFilterWatcher2.h"
@@ -80,9 +80,10 @@ int main( int argc, char *argv[] ){
     output->SetRegions(size);
     output->SetSpacing(spacing);
     output->SetOrigin(origin);
-    //output->SetRegions(reader1->GetOutput()->GetRequestedRegion());
+    //output->SetRegions(meshReader->GetOutput()->GetRequestedRegion());
     output->Allocate();
 
+    std::cout << "Image allocated!" << std::endl;
 
     //Set Inside/Outside voxel value
     const PixelType empty  = 0;
@@ -108,7 +109,6 @@ int main( int argc, char *argv[] ){
     writer->SetInput(meshFilter->GetOutput());
     try
         {
-        meshFilter->Update();
         writer->Update();
         }
     catch( itk::ExceptionObject & excp )
