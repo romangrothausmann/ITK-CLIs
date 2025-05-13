@@ -1,5 +1,6 @@
 PROJECT(ITK-CLIs)
-CMAKE_MINIMUM_REQUIRED(VERSION 2.8.11) #2.8.11 for TARGET_INCLUDE_DIRECTORIES
+CMAKE_MINIMUM_REQUIRED(VERSION 3.0.0) # >=2.8.11 for TARGET_INCLUDE_DIRECTORIES
+CMAKE_POLICY(SET CMP0115 OLD) # cmake --help-policy CMP0115
 
 ## bash command to check if CMakeLists.txt contains an entry for all *.cxx: 
 ## for i in *cxx ; do if ! `grep -q ${i%.cxx} CMakeLists.txt`; then echo "$i not found"'!'; fi; done
@@ -149,12 +150,12 @@ install (TARGETS ${CurrentExe} RUNTIME DESTINATION bin)
 SET(CurrentExe "watershed_morph_nX_marker_float")
 ADD_EXECUTABLE(${CurrentExe}  "watershed_morph_nX_marker.cxx")
 SET_TARGET_PROPERTIES(${CurrentExe} PROPERTIES COMPILE_FLAGS "-DUSE_FLOAT")
-TARGET_LINK_LIBRARIES(${CurrentExe} ${Libraries} "procps")
+TARGET_LINK_LIBRARIES(${CurrentExe} ${Libraries})
 install (TARGETS ${CurrentExe} RUNTIME DESTINATION bin)
 
 SET(CurrentExe "watershed_morph_nX_marker_double")
 ADD_EXECUTABLE(${CurrentExe}  "watershed_morph_nX_marker.cxx")
-TARGET_LINK_LIBRARIES(${CurrentExe} ${Libraries} "procps")
+TARGET_LINK_LIBRARIES(${CurrentExe} ${Libraries})
 install (TARGETS ${CurrentExe} RUNTIME DESTINATION bin)
 
 SET(CurrentExe "watershed_morph+growing_border")
@@ -601,15 +602,15 @@ ELSE(ITK_USE_GPU)
   MESSAGE(STATUS "GPU programs will not be compiled (requires ITK with ITK_USE_GPU ON)")
 ENDIF()
 
-SET(CurrentExe "count_neighbours")
-ADD_EXECUTABLE(${CurrentExe}  ${CurrentExe})
-TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
-INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
+# SET(CurrentExe "count_neighbours")
+# ADD_EXECUTABLE(${CurrentExe}  ${CurrentExe})
+# TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
+# INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
 
-SET(CurrentExe "vo2ve")
-ADD_EXECUTABLE(${CurrentExe}  ${CurrentExe})
-TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
-INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
+# SET(CurrentExe "vo2ve")
+# ADD_EXECUTABLE(${CurrentExe}  ${CurrentExe})
+# TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
+# INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
 
 SET(CurrentExe "prune_ends")
 ADD_EXECUTABLE(${CurrentExe}  ${CurrentExe})
@@ -619,12 +620,12 @@ INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
 SET(CurrentExe "label_uncertainty_float")
 ADD_EXECUTABLE(${CurrentExe}  "label_uncertainty.cxx")
 SET_TARGET_PROPERTIES(${CurrentExe} PROPERTIES COMPILE_FLAGS "-DUSE_FLOAT")
-TARGET_LINK_LIBRARIES(${CurrentExe} ${Libraries} "procps")
+TARGET_LINK_LIBRARIES(${CurrentExe} ${Libraries})
 install (TARGETS ${CurrentExe} RUNTIME DESTINATION bin)
 
 SET(CurrentExe "label_uncertainty_double")
 ADD_EXECUTABLE(${CurrentExe}  "label_uncertainty.cxx")
-TARGET_LINK_LIBRARIES(${CurrentExe} ${Libraries} "procps")
+TARGET_LINK_LIBRARIES(${CurrentExe} ${Libraries})
 install (TARGETS ${CurrentExe} RUNTIME DESTINATION bin)
 
 SET(CurrentExe "toUInt8")

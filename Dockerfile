@@ -1,7 +1,7 @@
 ################################################################################
 # base system
 ################################################################################
-FROM ubuntu:16.04 as system
+FROM ubuntu:latest as system
 
 
 ################################################################################
@@ -13,14 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     git \
     ca-certificates `# essential for git over https` \
+    cmake \
     build-essential
 
-### cmake independent of distro version
-RUN curl -s https://cmake.org/files/v3.11/cmake-3.11.4-Linux-x86_64.sh -o cmake.sh
-RUN sh cmake.sh --prefix=/usr --exclude-subdir --skip-license
-
 ### ITK
-RUN git clone https://github.com/InsightSoftwareConsortium/ITK.git && cd ITK && git checkout v5.1.0
+RUN git clone https://github.com/InsightSoftwareConsortium/ITK.git && cd ITK && git checkout v5.4.3
 
 RUN mkdir -p ITK_build && \
     cd ITK_build && \
@@ -46,9 +43,6 @@ RUN mkdir -p ITK_build && \
 
 
 ### ITK-CLIs
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libprocps-dev
-
 COPY . /code/
 
 RUN mkdir -p /build/ && \
@@ -57,7 +51,6 @@ RUN mkdir -p /build/ && \
     	  -DCMAKE_INSTALL_PREFIX=/opt/ITK-CLIs/ \
 	  -DCMAKE_PREFIX_PATH=/opt/itk/lib/cmake/ \
 	  -DCMAKE_BUILD_TYPE=Release \
-	  -DCMAKE_CXX_STANDARD=11 \
 	  -DCMAKE_CXX_FLAGS="-Wno-format -Werror ${CMAKE_CXX_FLAGS}" \
 	  /code/ && \
     make -j"$(nproc)" && \

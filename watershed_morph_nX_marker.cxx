@@ -2,9 +2,6 @@
 //01: based on template_2inputs.cxx and watershed_morph_nX_marker_UI8.cxx
 
 
-#include <proc/readproc.h>//for look_up_our_self
-#include <unistd.h>//for sysconf
-
 #include <itkImageFileReader.h>
 #include <itkImageFileWriter.h>
 
@@ -54,10 +51,6 @@ int DoIt(int argc, char *argv[]){
     eventCallbackITK = itk::CStyleCommand::New();
     eventCallbackITK->SetCallback(FilterEventHandlerITK<InputImageType1>);//only works for both readers if InputImageType1 == InputImageType2
 
-    ////for mem monitoring: http://stackoverflow.com/questions/669438/how-to-get-memory-usage-at-run-time-in-c
-    struct proc_t usage;//description in: /usr/include/proc/readproc.h
-    double page_size_mb = sysconf(_SC_PAGE_SIZE) / 1024. / 1024.; // in case x86-64 is configured to use 2MB pages
-
 
     typename GreyImageType::Pointer input;
         {
@@ -93,7 +86,6 @@ int DoIt(int argc, char *argv[]){
         input= ss->GetOutput();
         input->DisconnectPipeline();//will need its own Delete later on!
         }
-    look_up_our_self(&usage); fprintf(stderr, "vsize: %.3f mb; rss: %.3f mb\n", usage.vsize/1024./1024., usage.rss * page_size_mb);
 
     typename LabelImageType::Pointer labelImg;
     typename LabelImageType::PixelType labelCnt;
@@ -133,7 +125,6 @@ int DoIt(int argc, char *argv[]){
         labelImg= reader2->GetOutput();// stat->GetOutput() not available any more with ITK #855
         labelImg->DisconnectPipeline();//will need its own Delete later on!
         }
-    look_up_our_self(&usage); fprintf(stderr, "vsize: %.3f mb; rss: %.3f mb\n", usage.vsize/1024./1024., usage.rss * page_size_mb);
 
     bool ws0_conn= true;//true reduces amount of watersheds
     bool ws_conn= ws0_conn;
@@ -157,7 +148,6 @@ int DoIt(int argc, char *argv[]){
     ws->AddObserver(itk::EndEvent(), eventCallbackITK);
     ws->Update();
 
-    look_up_our_self(&usage); fprintf(stderr, "vsize: %.3f mb; rss: %.3f mb\n", usage.vsize/1024./1024., usage.rss * page_size_mb);
     if(NumberOfExtraWS > 0){
 
             {//scoped for better consistency
@@ -174,7 +164,6 @@ int DoIt(int argc, char *argv[]){
             borderImg->DisconnectPipeline();
             }
 
-        look_up_our_self(&usage); fprintf(stderr, "vsize: %.3f mb; rss: %.3f mb\n", usage.vsize/1024./1024., usage.rss * page_size_mb);
         // to combine the markers again
         typedef itk::AddImageFilter<LabelImageType, LabelImageType, LabelImageType> AddType;
         typename AddType::Pointer adder = AddType::New();
@@ -223,7 +212,6 @@ int DoIt(int argc, char *argv[]){
             //markerImg->DisconnectPipeline();
             //labelImg->Delete();//free mem of labelImg originating from initial markers; do not use if adder->InPlaceOn()
 
-            look_up_our_self(&usage); fprintf(stderr, "vsize: %.3f mb; rss: %.3f mb\n", usage.vsize/1024./1024., usage.rss * page_size_mb);
 	    gradientImg->ReleaseDataFlagOn();
             // compute a gradient
             gm->SetInput(gradientImg);
@@ -232,14 +220,12 @@ int DoIt(int argc, char *argv[]){
             gradientImg= gm->GetOutput();
             gradientImg->DisconnectPipeline();//segfaults without! Why?
 
-            look_up_our_self(&usage); fprintf(stderr, "vsize: %.3f mb; rss: %.3f mb\n", usage.vsize/1024./1024., usage.rss * page_size_mb);
 	    markerImg->ReleaseDataFlagOn();
             // Now apply higher order watershed
             ws->SetInput(gradientImg);
             ws->SetMarkerImage(markerImg);
             ws->Update();//frees mem of markerImg if adder->ReleaseDataFlagOn();
 
-            look_up_our_self(&usage); fprintf(stderr, "vsize: %.3f mb; rss: %.3f mb\n", usage.vsize/1024./1024., usage.rss * page_size_mb);
             // delete the background label
             ch->SetInput(ws->GetOutput());//with ch->InPlaceOn() ws output will be overwritten!
             ch->Update();//frees mem of ws output if ws->ReleaseDataFlagOn();
