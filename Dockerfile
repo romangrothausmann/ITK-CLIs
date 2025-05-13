@@ -51,7 +51,6 @@ RUN mkdir -p /build/ && \
     	  -DCMAKE_INSTALL_PREFIX=/opt/ITK-CLIs/ \
 	  -DCMAKE_PREFIX_PATH=/opt/itk/lib/cmake/ \
 	  -DCMAKE_BUILD_TYPE=Release \
-	  -DCMAKE_CXX_STANDARD=11 \
 	  -DCMAKE_CXX_FLAGS="-Wno-format -Werror ${CMAKE_CXX_FLAGS}" \
 	  /code/ && \
     make -j"$(nproc)" && \
