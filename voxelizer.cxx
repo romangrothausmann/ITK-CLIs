@@ -1,10 +1,11 @@
-////////program to voxelize a vtk-polydata-mesh into a itk-voxel-image
-////////supposingly quicker than pure vtk: http://www.cmake.org/Wiki/VTK/Examples/PolyDataToImageData
-//allocating image before voxelization
+//////// program to voxelize a vtk-polydata-mesh into a itk-voxel-image
+//////// supposingly quicker than pure vtk: http://www.cmake.org/Wiki/VTK/Examples/PolyDataToImageData
+//////// code similar to http://www.cmake.org/Wiki/VTK/Examples/PolyDataToImageD
+// allocating image before voxelization
+// read mesh files based on file-extension (also not supporting VTP-files; use vtkXMLPolyDataReader -> tranfer to itk-mesh => move voxelizer.cxx to ITK-VTK_CLIs for that)
 
-//#include <itkImage.h>
-//#include <itkQuadEdgeMesh.h>
-#include <itkVTKPolyDataReader.h> //can only read ASCII legacy VTK-files containing only triangles!!!
+
+#include <itkMeshFileReader.h>
 #include <itkTriangleMeshToBinaryImageFilter.h>
 #include <itkImageFileWriter.h>
 #include "itkFilterWatcher2.h"
@@ -28,17 +29,12 @@ int main( int argc, char *argv[] ){
     typedef unsigned char  PixelType;
     const unsigned int    Dimension = 3;
 
-    //typedef itk::DefaultDynamicMeshTraits<double, 3, 3,double,double> TriangleMeshTraits;
-    //typedef itk::Mesh<double,3, TriangleMeshTraits> TriangleMeshType;
-
-    //typedef itk::QuadEdgeMesh< float, Dimension >   MeshType;
-
     typedef itk::Mesh< double, 3 > MeshType;
 
     typedef itk::Image< PixelType, Dimension >       ImageType;
 
 
-    typedef itk::VTKPolyDataReader<MeshType> VTKmeshreaderType;
+    typedef itk::MeshFileReader<MeshType> VTKmeshreaderType;
 
 
     VTKmeshreaderType::Pointer meshReader = VTKmeshreaderType::New();
