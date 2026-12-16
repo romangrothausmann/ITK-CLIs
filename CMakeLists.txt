@@ -78,6 +78,7 @@ LIST(FIND ITK_MODULES_ENABLED MinimalPathExtraction MinimalPathExtraction_FOUND)
 LIST(FIND ITK_MODULES_ENABLED ParabolicMorphology ParabolicMorphology_FOUND)#in itk-4.8: https://github.com/InsightSoftwareConsortium/ITK/commit/2b3190575b82e8457c028040c3bfd0f69fa1ef35
 LIST(FIND ITK_MODULES_ENABLED LabelErodeDilate LabelErodeDilate_FOUND)#in itk-4.8: https://github.com/Kitware/ITK/commit/5b158490c01b3e3a68816fdbe321751609746444
 LIST(FIND ITK_MODULES_ENABLED StreamingSinc StreamingSinc_FOUND)
+LIST(FIND ITK_MODULES_ENABLED ITKSuperPixel SuperPixel_FOUND)
 
 
 SET(CurrentExe "file_converter")
@@ -742,10 +743,15 @@ TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
 INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
 
 SET(CurrentExe "slic_UI32")
-ADD_EXECUTABLE(${CurrentExe}  "slic.cxx")
-SET_TARGET_PROPERTIES(${CurrentExe} PROPERTIES COMPILE_FLAGS "-DUSE_UI32")
-TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
-INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
+IF(SuperPixel_FOUND LESS 0)# -1 if not found!
+  MESSAGE(STATUS "${CurrentExe} will not be compiled (requires ITK with SuperPixel ON)")
+ELSE(SuperPixel_FOUND LESS 0)
+  ADD_EXECUTABLE(${CurrentExe}  "slic.cxx")
+  SET_TARGET_PROPERTIES(${CurrentExe} PROPERTIES COMPILE_FLAGS "-DUSE_UI32")
+  TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
+  INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
+  MESSAGE(STATUS "${CurrentExe} will be compiled!")
+ENDIF(SuperPixel_FOUND LESS 0)
 
 SET(CurrentExe "label-ol")
 ADD_EXECUTABLE(${CurrentExe}  ${CurrentExe})
