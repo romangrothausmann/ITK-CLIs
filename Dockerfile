@@ -37,6 +37,7 @@ RUN mkdir -p ITK_build && \
 	  -DModule_LesionSizingToolkit=OFF \
 	  -DModule_SCIFIO=ON `# for DM3 and other bioformats` \
 	  -DModule_SplitComponents=ON \
+	  -DModule_SuperPixel=ON \
 	  ../ITK && \
     make -j"$(nproc)" && \
     make -j"$(nproc)" install
