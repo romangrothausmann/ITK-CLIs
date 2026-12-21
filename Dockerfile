@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential
 
 ### ITK
-RUN git clone https://github.com/InsightSoftwareConsortium/ITK.git && cd ITK && git checkout v5.4.3
+RUN git clone https://github.com/InsightSoftwareConsortium/ITK.git && cd ITK && git checkout v5.4.6
 
 RUN mkdir -p ITK_build && \
     cd ITK_build && \

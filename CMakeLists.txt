@@ -1,5 +1,5 @@
+CMAKE_MINIMUM_REQUIRED(VERSION 3.5.0) # >=2.8.11 for TARGET_INCLUDE_DIRECTORIES
 PROJECT(ITK-CLIs)
-CMAKE_MINIMUM_REQUIRED(VERSION 3.0.0) # >=2.8.11 for TARGET_INCLUDE_DIRECTORIES
 CMAKE_POLICY(SET CMP0115 OLD) # cmake --help-policy CMP0115
 
 ## bash command to check if CMakeLists.txt contains an entry for all *.cxx: 
@@ -764,7 +764,7 @@ TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
 INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
 
 SET(CurrentExe "anisoDiff-curv-flow_UI32")
-ADD_EXECUTABLE(${CurrentExe}  "curv_flow.cxx")
+ADD_EXECUTABLE(${CurrentExe}  "anisoDiff-curv-flow.cxx")
 SET_TARGET_PROPERTIES(${CurrentExe} PROPERTIES COMPILE_FLAGS "-DUSE_UI32")
 TARGET_LINK_LIBRARIES(${CurrentExe}  ${Libraries})
 INSTALL(TARGETS  ${CurrentExe}  RUNTIME  DESTINATION  bin)
