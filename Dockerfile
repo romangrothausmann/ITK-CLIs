@@ -59,8 +59,8 @@ RUN mkdir -p /build/ && \
 	  -DCMAKE_CXX_STANDARD=11 \
 	  -DCMAKE_CXX_FLAGS="-Wno-format -Werror ${CMAKE_CXX_FLAGS}" \
 	  /code/ && \
-    make -j"$(nproc)" && \
-    make -j"$(nproc)" install
+    make && \
+    make install
 
 
 ################################################################################
