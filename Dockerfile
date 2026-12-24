@@ -53,12 +53,10 @@ RUN mkdir -p /build/ && \
 	  -DCMAKE_PREFIX_PATH=/opt/itk/lib/cmake/ \
 	  -DCMAKE_BUILD_TYPE=Release \
 	  -DCMAKE_CXX_FLAGS="-Wno-format -Werror ${CMAKE_CXX_FLAGS}" \
-	  /code/
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    time
-    
-RUN cd /build/ && \
-    /usr/bin/time -v make mask
+	  /code/ && \
+    make && \
+    make install
+
 
 ################################################################################
 # install
